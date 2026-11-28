@@ -15,7 +15,7 @@ export function AuthProvider({ children }) {
       return;
     }
 
-    apiFetch("/auth/me")
+    apiFetch("/users/me")
       .then((data) => setUser(data.user))
       .catch(() => localStorage.removeItem("token"))
       .finally(() => setLoading(false));

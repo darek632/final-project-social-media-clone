@@ -49,7 +49,7 @@ export const getAllPosts = async (req,res) => {
     const limit = parseLimit(req.query.limit);
     const posts = await db.getAllPosts(limit, req.user.id);
 
-    res.json(posts);
+    res.json({posts});
 }
 
 export const getPost = async (req, res) => {
@@ -59,7 +59,7 @@ export const getPost = async (req, res) => {
   const post = await db.getPostById(postId,req.user.id);
   if (!post) return res.status(404).json({ error: "Post not found" });
  
-  res.json(post);
+  res.json({post});
 }
 
 export const createPost = [
@@ -70,7 +70,7 @@ export const createPost = [
     const {title, content } = req.body;
     const post = await db.createPost(req.user.id, title,content);
 
-    res.status(201).json(post);
+    res.status(201).json({post});
 }
 ]
 
@@ -93,7 +93,7 @@ export const updatePost = [
         const updated = await db.editPost(postId, title, content);
 
         
-        res.json(updated);
+        res.json({post: updated});
     },
 ];
 
@@ -129,7 +129,7 @@ export const createComment = [
     }
  
     const comment = await db.createComment(postId, req.user.id, req.body.content);
-    res.status(201).json(comment);
+    res.status(201).json({comment});
   },
 ];
 

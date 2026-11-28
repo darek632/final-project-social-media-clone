@@ -3,6 +3,12 @@ import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import Login from "./pages/Login.jsx";
 import Signup from "./pages/Signup.jsx";
 import Home from "./pages/Home.jsx";
+import Feed from "./pages/Feed.jsx";
+import PostDetail from "./pages/PostDetail.jsx";
+import PostForm from "./pages/PostForm.jsx";
+import AppLayout from "./components/AppLayout.jsx";
+import UserProfile from "./pages/UserProfile.jsx";
+
 
 
 
@@ -12,7 +18,19 @@ const routes = [
   {
     element: <ProtectedRoute />,
     children: [
-          {path: "/", element: <Home />}
+        {
+          path: "/",
+          element: <AppLayout/>,
+          children: [
+          { index: true, element: <Feed /> },
+          { path: "posts/new", element: <PostForm /> },
+          { path: "posts/:postId", element: <PostDetail /> },
+          { path: "posts/:postId/edit", element: <PostForm /> },
+          { path: "users/:userId", element: <UserProfile /> },
+
+          ]
+        }
+        
         ],
       },
     
