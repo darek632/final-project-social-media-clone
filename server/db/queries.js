@@ -170,7 +170,20 @@ export async function searchUsers(search, excludeUserId) {
 export async function getUserProfile(id) {
   return prisma.user.findUnique({
     where: { id },
-    select: { ...publicUserFields, createdAt: true },
+    select: {
+       ...publicUserFields, createdAt: true,
+       posts: {
+        orderBy: {createdAt: "desc"},
+        select: {
+          id: true,
+          title: true,
+          content: true,
+          createdAt: true,
+          _count: { select: { comments: true, likes: true } },
+        }
+       },
+    }
+   
   });
 }
 
