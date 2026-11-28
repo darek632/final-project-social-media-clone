@@ -1,8 +1,17 @@
 import {prisma} from "./prisma.js"
 
 
-
+//helper for post and comment column selection
 const authorName = { select: { username: true } };
+
+// helper for user profile column selections
+const publicUserFields = {
+  id: true,
+  username: true,
+  displayName: true,
+  bio: true,
+  avatarUrl: true,
+};
 
 // sign up and log in
 export async function getUserByUsername(username) { 
@@ -137,4 +146,38 @@ export async function unlikePost(userId, postId) {
 
 export async function countLikes(postId) {
   return prisma.like.count({ where: { postId } });
+}
+
+
+// USER 
+export async function searchUsers(search, excludeUserId) {
+  return prisma.user.findMany({
+    where: {
+      id: { not: excludeUserId },
+      ...(search && {
+        OR: [
+          { username: { contains: search, mode: "insensitive" } },
+          { displayName: { contains: search, mode: "insensitive" } },
+        ],
+      }),
+    },
+    select: publicUserFields,
+    orderBy: { username: "asc" },
+    take: 50,
+  });
+}
+
+export async function getUserProfile(id) {
+  return prisma.user.findUnique({
+    where: { id },
+    select: { ...publicUserFields, createdAt: true },
+  });
+}
+
+export async function updateUserProfile(id, data) {
+  return prisma.user.update({
+    where: { id },
+    data,
+    select: publicUserFields,
+  });
 }
