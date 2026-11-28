@@ -3,7 +3,9 @@ import {gravatarUrl,withAvatar} from "../utils/avatar.js"
 
 
 //helper for post and comment column selection
-const authorName = { select: { username: true } };
+const authorName = {
+  select: { id: true, username: true, displayName: true, avatarUrl: true },
+};
 
 // helper for user profile column selections
 const publicUserFields = {
@@ -75,7 +77,7 @@ export async function getPostById(postId, userId) {
       likes: userId ? {where: {userId}, select: {userId: true}} : false,
       comments: {
         orderBy: { createdAt: "asc" },
-        include: { author: authorName },
+        include: {author: authorName },
       },
     },
   });
@@ -123,10 +125,14 @@ export async function getAllComments(postId) {
 }
 
 export async function createComment(postId, authorId, content) {
-  return prisma.comment.create({
+  const comment = await prisma.comment.create({
     data: { content, postId, authorId },
     include: { author: authorName },
   });
+
+  console.log("comment.author:", comment.author);
+
+  return {...comment, author: withAvatar(comment.author)}
 }
 
 export async function getCommentById(commentId) {
