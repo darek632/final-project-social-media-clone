@@ -1,4 +1,5 @@
 import {prisma} from "./prisma.js"
+import {gravatarUrl,withAvatar} from "../utils/avatar.js"
 
 
 //helper for post and comment column selection
@@ -55,8 +56,9 @@ export async function getAllPosts(limit,userId) {
 
     });
 
-    return posts.map(({likes, ...post}) => ({
+    return posts.map(({likes=[],author, ...post}) => ({
         ...post,
+        author: withAvatar(author),
         likedByMe: likes.length > 0,
         // quick check if like button will show up as already liked or not
         })
@@ -79,8 +81,13 @@ export async function getPostById(postId, userId) {
 
   if (!post) return null;
 
-  const {likes=[], ...rest} = post;
-  return {...rest, likedByMe: likes.length > 0};
+  const {likes=[],author,comments, ...rest} = post;
+  return {
+    ...rest,
+    author: withAvatar(author),
+    comments: comments.map((comment)=> ({...comment,author: withAvatar(comment.author)})),
+    likedByMe: likes.length > 0,
+  };
 
 }
 
@@ -168,7 +175,7 @@ export async function searchUsers(search, excludeUserId) {
 }
 
 export async function getUserProfile(id) {
-  return prisma.user.findUnique({
+  const user = await prisma.user.findUnique({
     where: { id },
     select: {
        ...publicUserFields, createdAt: true,
@@ -185,6 +192,8 @@ export async function getUserProfile(id) {
     }
    
   });
+
+  return withAvatar(user);
 }
 
 export async function updateUserProfile(id, data) {
