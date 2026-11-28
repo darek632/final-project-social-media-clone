@@ -23,6 +23,9 @@ postRouter.delete("/:postId", postController.deletePost);
 postRouter.post("/:postId/comments", postController.createComment);
 postRouter.delete("/:postId/comments/:commentId", postController.deleteComment);
 
+postRouter.post("/:postId/like", postController.likePost);
+postRouter.delete("/:postId/like", postController.unlikePost);
+
 
 export default postRouter;
 

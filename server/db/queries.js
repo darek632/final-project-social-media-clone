@@ -34,29 +34,45 @@ export async function createUser(username, password) {
 
 // posts and comments
 
-export async function getAllPosts(limit) { 
-    return prisma.post.findMany({
+export async function getAllPosts(limit,userId) { 
+    const posts = await prisma.post.findMany({
         orderBy: {createdAt: "desc"},
         take: limit,
         include: {
             author: {select: {id: true, username: true}},
-            _count: {select: {comments: true, likes: true}}
-        },  
+            _count: {select: {comments: true, likes: true}},
+            likes: {where: {userId}, select: {userId: true}},
+        },
 
     });
 
+    return posts.map(({likes, ...post}) => ({
+        ...post,
+        likedByMe: likes.length > 0,
+        // quick check if like button will show up as already liked or not
+        })
+    )
+
 }
-export async function getPostById(postId) {
-  return prisma.post.findUnique({
+export async function getPostById(postId, userId) {
+  const post = await prisma.post.findUnique({
     where: { id: postId },
     include: {
       author: {select: {username: true, id: true}},
+      _count: {select: {comments: true, likes: true}},
+      likes: userId ? {where: {userId}, select: {userId: true}} : false,
       comments: {
         orderBy: { createdAt: "asc" },
         include: { author: authorName },
       },
     },
   });
+
+  if (!post) return null;
+
+  const {likes=[], ...rest} = post;
+  return {...rest, likedByMe: likes.length > 0};
+
 }
 
 export async function createPost(authorId, title, content) {
@@ -106,3 +122,19 @@ export async function deleteComment(commentId) {
   });
 }
 
+export async function likePost(userId, postId) {
+  return prisma.like.upsert({
+    where: { userId_postId: { userId, postId } },
+    update: {},                 // already liked do nothing
+    create: { userId, postId }, // not liked  create it
+  });
+}
+
+export async function unlikePost(userId, postId) {
+  return prisma.like.deleteMany({ where: { userId, postId } });
+
+}
+
+export async function countLikes(postId) {
+  return prisma.like.count({ where: { postId } });
+}

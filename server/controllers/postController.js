@@ -47,7 +47,7 @@ function handleValidation(req, res, next) {
 
 export const getAllPosts = async (req,res) => { 
     const limit = parseLimit(req.query.limit);
-    const posts = await db.getAllPosts(limit);
+    const posts = await db.getAllPosts(limit, req.user.id);
 
     res.json(posts);
 }
@@ -56,7 +56,7 @@ export const getPost = async (req, res) => {
   const postId = parseId(req.params.postId);
   if (!postId) return res.status(400).json({ error: "Invalid post id" });
  
-  const post = await db.getPostById(postId);
+  const post = await db.getPostById(postId,req.user.id);
   if (!post) return res.status(404).json({ error: "Post not found" });
  
   res.json(post);
@@ -163,4 +163,29 @@ export const deleteComment =  async (req, res) => {
   await db.deleteComment(commentId);
   res.status(204).end();
 }
+
+
+export const likePost = async (req, res) => {
+  const postId = parseId(req.params.postId);
+  if (!postId) return res.status(400).json({ error: "invalid post id" });
+
+  const post = await db.getPostById(postId);
+  if (!post) return res.status(404).json({ error: "post not found" });
+
+  await db.likePost(req.user.id, postId);
+  const likeCount = await db.countLikes(postId);
+  res.json({ liked: true, likeCount });
+  // display new like count immediately
+};
+
+export const unlikePost = async (req, res) => {
+  const postId = parseId(req.params.postId);
+  if (!postId) return res.status(400).json({ error: "invalid post id" });
+
+  await db.unlikePost(req.user.id, postId);
+  const likeCount = await db.countLikes(postId);
+  res.json({ liked: false, likeCount });
+};
+
+
 
