@@ -14,7 +14,8 @@ const publicUserFields = {
   avatarUrl: true,
 };
 
-// sign up and log in
+// SIGN UP AND LOG IN
+
 export async function getUserByUsername(username) { 
     return prisma.user.findUnique({where: {username}});
     //log in 
@@ -42,7 +43,7 @@ export async function createUser(username, password) {
     // sign up 
 }
 
-// posts and comments
+// POSTS AND COMMENTS
 
 export async function getAllPosts(limit,userId) { 
     const posts = await prisma.post.findMany({
@@ -157,6 +158,7 @@ export async function countLikes(postId) {
 
 
 // USER 
+
 export async function searchUsers(search, excludeUserId) {
   return prisma.user.findMany({
     where: {
@@ -174,11 +176,13 @@ export async function searchUsers(search, excludeUserId) {
   });
 }
 
-export async function getUserProfile(id) {
+export async function getUserProfile(id,viewerId) {
   const user = await prisma.user.findUnique({
     where: { id },
     select: {
-       ...publicUserFields, createdAt: true,
+      ...publicUserFields,
+      createdAt: true,
+      followers: viewerId ? {where: {followerId: viewerId},select: {followerId: true}} : false,
        posts: {
         orderBy: {createdAt: "desc"},
         select: {
@@ -193,8 +197,13 @@ export async function getUserProfile(id) {
    
   });
 
-  return withAvatar(user);
+  if (!user) return null;
+
+  const {followers=[],...rest} = user;
+  
+  return withAvatar({...rest, followedByMe: followers.length > 0});
 }
+
 
 export async function updateUserProfile(id, data) {
   return prisma.user.update({
@@ -202,4 +211,46 @@ export async function updateUserProfile(id, data) {
     data,
     select: publicUserFields,
   });
+}
+
+
+// FOLLOW
+
+export async function followUser(followerId, followingId) {
+  return prisma.follow.upsert({
+    where: { followerId_followingId: { followerId, followingId } },
+    update: {},
+    create: { followerId, followingId },
+  });
+}
+
+export async function unfollowUser(followerId, followingId) {
+  return prisma.follow.deleteMany({ where: { followerId, followingId } });
+}
+
+export async function countFollowers(userId) {
+  return prisma.follow.count({ where: { followingId: userId } });
+}
+
+export async function getFollowers(userId) {
+  const rows = await prisma.follow.findMany({
+    where: { followingId: userId },          // rows where this user is followed
+    orderBy: { createdAt: "desc" },
+    select: { follower: { select: publicUserFields } },
+  });
+  return rows.map((r) => withAvatar(r.follower));
+}
+
+export async function getFollowing(userId) {
+  const rows = await prisma.follow.findMany({
+    where: { followerId: userId },           // rows where this user follows someone
+    orderBy: { createdAt: "desc" },
+    select: { following: { select: publicUserFields } },
+  });
+  return rows.map((r) => withAvatar(r.following));
+}
+
+export async function userExists(id) {
+  const user = await prisma.user.findUnique({ where: { id }, select: { id: true } });
+  return !!user;
 }

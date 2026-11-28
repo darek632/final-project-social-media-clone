@@ -24,6 +24,9 @@ model User {
   posts Post[]
   comments Comment[]
   likes Like[]
+
+  following Follow[] @relation("UserFollowing")
+  followers Follow[] @relation("UserFollowers")
   
 }
 
@@ -70,4 +73,15 @@ model Like {
 
      @@unique([userId,postId]) // so that a user can only like a post ONCE
      @@index([postId]) // for ease of retrieving likes
+}
+model Follow {
+  id Int @id @default(autoincrement())
+  followerId Int //user doing the following, should be same as id,
+  followingId Int // the user being followed
+  createdAt DateTime @default(now())
+
+  follower User @relation("UserFollowing", fields: [followerId], references: [id], onDelete: Cascade)
+  following User @relation("UserFollowers", fields: [followingId], references: [id], onDelete: Cascade)
+
+  @@unique([followerId,followingId]) 
 }

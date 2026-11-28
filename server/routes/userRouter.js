@@ -13,4 +13,9 @@ userRouter.get("/me", userController.getMe);
 userRouter.patch("/me", userController.updateMe);
 userRouter.get("/:userId", userController.getUser);
 
+userRouter.post("/:userId/follow", userController.followUser);
+userRouter.delete("/:userId/follow", userController.unfollowUser);
+userRouter.get("/:userId/followers", userController.getFollowers);
+userRouter.get("/:userId/following", userController.getFollowing);
+
 export default userRouter;
