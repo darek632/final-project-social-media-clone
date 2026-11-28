@@ -12,7 +12,7 @@ import userRouter from "./routes/userRouter.js";
 const app = express();
 
 
-app.use(cors());
+app.use(cors({origin: process.env.CLIENT_URL}));
 // {origin: process.env.CLIENT_URL}
 // leave as any for testing
 app.use(express.json());
