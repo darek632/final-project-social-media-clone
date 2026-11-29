@@ -1,16 +1,19 @@
 import { Link } from "react-router";
 import LikeButton from "./LikeButton.jsx";
 
-export default function PostCard({ post }) {
+export default function PostCard({ post, showAuthor=true }) {
   return (
     <article>
-      <div>
-        <Link to={`/users/${post.author.id}`}>
-          <img src={post.author.avatarUrl} alt="" width="24" height="24" />{" "}
-          {post.author.displayName ?? post.author.username}
-        </Link>{" "}
-        · {new Date(post.createdAt).toLocaleDateString()}
-      </div>
+        {showAuthor && (
+              <div>
+            <Link to={`/users/${post.author.id}`}>
+            <img src={post.author.avatarUrl} alt="" width="24" height="24" />{" "}
+            {post.author.displayName ?? post.author.username}
+            </Link>{" "}
+            · {new Date(post.createdAt).toLocaleDateString()}
+            </div>
+        )}
+    
 
       <h2>
         <Link to={`/posts/${post.id}`}>{post.title}</Link>
