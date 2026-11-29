@@ -16,6 +16,19 @@ const publicUserFields = {
   avatarUrl: true,
 };
 
+// check if id included in follower list and add to array or empty if not.
+function viewerFollowSelect(viewerId) {
+  return viewerId
+    ? { where: { followerId: viewerId }, select: { followerId: true } }
+    : false;
+}
+
+// turn that array into followedByMe, and add the avatar
+function toListUser({ followers = [], ...user }) {
+  return withAvatar({ ...user, followedByMe: followers.length > 0 });
+}
+
+
 // SIGN UP AND LOG IN
 
 export async function getUserByUsername(username) { 
@@ -165,10 +178,10 @@ export async function countLikes(postId) {
 
 // USER 
 
-export async function searchUsers(search, excludeUserId) {
-  return prisma.user.findMany({
+export async function searchUsers(search, viewerId) {
+  const users = await prisma.user.findMany({
     where: {
-      id: { not: excludeUserId },
+      id: { not: viewerId },
       ...(search && {
         OR: [
           { username: { contains: search, mode: "insensitive" } },
@@ -176,10 +189,12 @@ export async function searchUsers(search, excludeUserId) {
         ],
       }),
     },
-    select: publicUserFields,
+    select: {...publicUserFields, followers: viewerFollowSelect(viewerId) },
     orderBy: { username: "asc" },
     take: 50,
   });
+
+  return users.map(toListUser)
 }
 
 export async function getUserProfile(id,viewerId) {
@@ -250,22 +265,22 @@ export async function countFollowers(userId) {
   return prisma.follow.count({ where: { followingId: userId } });
 }
 
-export async function getFollowers(userId) {
+export async function getFollowers(userId, viewerId) {
   const rows = await prisma.follow.findMany({
     where: { followingId: userId },          // rows where this user is followed
     orderBy: { createdAt: "desc" },
-    select: { follower: { select: publicUserFields } },
+    select: { follower: { select: {...publicUserFields, followers: viewerFollowSelect(viewerId)} } },
   });
-  return rows.map((r) => withAvatar(r.follower));
+  return rows.map((r) => toListUser(r.follower));
 }
 
-export async function getFollowing(userId) {
+export async function getFollowing(userId, viewerId) {
   const rows = await prisma.follow.findMany({
     where: { followerId: userId },           // rows where this user follows someone
     orderBy: { createdAt: "desc" },
-    select: { following: { select: publicUserFields } },
+    select: { following: { select: {...publicUserFields, followers: viewerFollowSelect(viewerId)} } },
   });
-  return rows.map((r) => withAvatar(r.following));
+  return rows.map((r) => toListUser(r.following));
 }
 
 export async function userExists(id) {

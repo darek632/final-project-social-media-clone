@@ -68,8 +68,13 @@ export default function UserProfile() {
       </ProfileCard>
 
       <p>
-        <strong>{profile._count.followers}</strong> followers ·{" "}
-        <strong>{profile._count.following}</strong> following
+        <Link to={`/users/${profile.id}/followers`}>
+          <strong>{profile._count.followers}</strong> followers
+        </Link>{" "}
+        ·{" "}
+        <Link to={`/users/${profile.id}/following`}>
+          <strong>{profile._count.following}</strong> following
+        </Link>
       </p>
 
       <h2>Posts</h2>

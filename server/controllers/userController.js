@@ -6,6 +6,8 @@ function parseId(value) {
   return Number.isInteger(id) && id > 0 ? id : null;
 }
 
+
+
 const validateSearch = [
   query("search").optional().trim().isLength({ max: 50 }),
 ];
@@ -34,7 +36,6 @@ const validateProfile = [
 
 const emptyToNull = (value) => (value === "" ? null : value); 
 //to not break profile customisation
-
 
 export const listUsers = [
   validateSearch,
@@ -121,7 +122,7 @@ export const getFollowers = async (req, res) => {
   if (!userId) return res.status(400).json({ error: "invalid user id" });
   if (!(await db.userExists(userId))) return res.status(404).json({ error: "user not found" });
 
-  const users = await db.getFollowers(userId);
+  const users = await db.getFollowers(userId, req.user.id);
   res.json({ users });
 };
 
@@ -130,6 +131,6 @@ export const getFollowing = async (req, res) => {
   if (!userId) return res.status(400).json({ error: "invalid user id" });
   if (!(await db.userExists(userId))) return res.status(404).json({ error: "user not found" });
 
-  const users = await db.getFollowing(userId);
+  const users = await db.getFollowing(userId, req.user.id);
   res.json({ users });
 };
