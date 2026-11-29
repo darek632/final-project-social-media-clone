@@ -10,6 +10,9 @@ export function gravatarUrl(input) {
 
 export function withAvatar(user) {
   if (!user) return user;
-  return { ...user, avatarUrl: user.avatarUrl ?? gravatarUrl(user.username) };
-  // swap user.username for user.email if you add emails
+  return {
+    ...user,
+    hasCustomAvatar: Boolean(user.avatarUrl),
+    avatarUrl: user.avatarUrl ?? gravatarUrl(user.username),
+  };
 }

@@ -188,6 +188,7 @@ export async function getUserProfile(id,viewerId) {
     select: {
       ...publicUserFields,
       createdAt: true,
+      _count: {select: {followers: true,following: true}},
       followers: viewerId ? {where: {followerId: viewerId},select: {followerId: true}} : false,
        posts: {
         orderBy: {createdAt: "desc"},
@@ -197,6 +198,7 @@ export async function getUserProfile(id,viewerId) {
           content: true,
           createdAt: true,
           _count: { select: { comments: true, likes: true } },
+          likes: viewerId ? {where: {userId: viewerId},select: {userId: true}} : false,
         }
        },
     }
@@ -205,9 +207,17 @@ export async function getUserProfile(id,viewerId) {
 
   if (!user) return null;
 
-  const {followers=[],...rest} = user;
+  const {followers=[], posts, ...rest} = user;
   
-  return withAvatar({...rest, followedByMe: followers.length > 0});
+  return withAvatar({
+    ...rest,
+    followedByMe: followers.length > 0,
+    posts: posts.map(({likes=[], author, ...post}) => ({
+      ...post,
+      author: withAvatar(author),
+      likedByMe : likes.length > 0,
+    }))
+  });
 }
 
 
