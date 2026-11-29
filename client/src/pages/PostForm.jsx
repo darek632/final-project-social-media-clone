@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { apiFetch } from "../api.js"
 import { useAuth } from "../context/AuthContext.jsx";;
+import styles from "./Profile.module.css";
 
 export default function PostForm() {
   const { postId } = useParams(); // undefined on /posts/new
@@ -50,26 +51,28 @@ export default function PostForm() {
   if (loading) return <p>Loading…</p>;
 
   return (
-    <form onSubmit={handleSubmit}>
-      <h1>{isEdit ? "Edit post" : "New post"}</h1>
+  <form className={styles.form} onSubmit={handleSubmit}>
+    <h2>{isEdit ? "Edit post" : "New post"}</h2>
 
-      <label>
-        Title
-        <input value={title} onChange={(e) => setTitle(e.target.value)} />
-      </label>
+    <div className={styles.field}>
+      <label htmlFor="title">Title</label>
+      <input id="title" value={title} onChange={(e) => setTitle(e.target.value)} />
+    </div>
 
-      <label>
-        Content
-        <textarea value={content} onChange={(e) => setContent(e.target.value)} />
-      </label>
+    <div className={styles.field}>
+      <label htmlFor="content">Content</label>
+      <textarea id="content" rows={8} value={content} onChange={(e) => setContent(e.target.value)} />
+    </div>
 
-      {errors.length > 0 && (
-        <ul>
-          {errors.map((err, i) => <li key={i}>{err.msg}</li>)}
-        </ul>
-      )}
+    {errors.length > 0 && (
+      <div className="form-error">
+        {errors.map((err, i) => <div key={i}>{err.msg}</div>)}
+      </div>
+    )}
 
-      <button type="submit">{isEdit ? "Save" : "Post"}</button>
-    </form>
-  );
+    <div>
+      <button type="submit" className="button">{isEdit ? "Save" : "Post"}</button>
+    </div>
+  </form>
+);
 }

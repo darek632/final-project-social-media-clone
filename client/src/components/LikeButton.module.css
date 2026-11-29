@@ -1,0 +1,5 @@
+.liked {
+  color: var(--white);
+  background: var(--orange);
+  border-color: var(--orange);
+}

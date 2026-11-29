@@ -67,7 +67,7 @@ export default function UserProfile() {
         )}
       </ProfileCard>
 
-      <p>
+      <p className={styles.stats}>
         <Link to={`/users/${profile.id}/followers`}>
           <strong>{profile._count.followers}</strong> followers
         </Link>{" "}
@@ -77,7 +77,7 @@ export default function UserProfile() {
         </Link>
       </p>
 
-      <h2>Posts</h2>
+      <h2 className={styles.sectionTitle}>Posts</h2>
       {profile.posts.length === 0 ? (
         <p className="note">No posts yet.</p>
       ) : (

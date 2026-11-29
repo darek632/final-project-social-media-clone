@@ -3,6 +3,8 @@ import { Link, useNavigate, useParams } from "react-router";
 import { apiFetch } from "../api.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import LikeButton from "../components/LikeButton.jsx";
+import Avatar from "../components/Avatar.jsx";
+import styles from "./PostDetail.module.css";
 
 export default function PostDetail() {
   const { postId } = useParams();
@@ -53,47 +55,73 @@ export default function PostDetail() {
   const isAuthor = post.author.id === user.id;
 
   return (
-    <div>
-      <p>
-        <Link to={`/users/${post.author.id}`}>{post.author.username}</Link> ·{" "}
-        {new Date(post.createdAt).toLocaleString()}
-      </p>
-      <h1>{post.title}</h1>
-      <p>{post.content}</p>
+  <div>
+    <article className={styles.post}>
+      <div className={styles.meta}>
+        <Link to={`/users/${post.author.id}`} className={styles.author}>
+          <Avatar user={post.author} size={32} />
+          {post.author.displayName ?? post.author.username}
+        </Link>
+        <span className={styles.date}>{new Date(post.createdAt).toLocaleString()}</span>
+      </div>
 
-      <LikeButton postId={post.id} initialLiked={post.likedByMe} initialCount={post._count.likes} />
+      <h1 className={styles.title}>{post.title}</h1>
+      <p className={styles.content}>{post.content}</p>
 
-      {isAuthor && (
-        <div>
-          <Link to={`/posts/${post.id}/edit`}>Edit</Link>{" "}
-          <button onClick={deletePost}>Delete</button>
-        </div>
-      )}
+      <div className={styles.actions}>
+        <LikeButton postId={post.id} initialLiked={post.likedByMe} initialCount={post._count.likes} />
+        {isAuthor && (
+          <div className={styles.ownerActions}>
+            <Link to={`/posts/${post.id}/edit`} className="button button-outline button-small">Edit</Link>
+            <button type="button" className="button button-small" onClick={deletePost}>Delete</button>
+          </div>
+        )}
+      </div>
+    </article>
 
-      <h2>Comments</h2>
+    <section className={styles.comments}>
+      <h2 className={styles.commentsHeading}>Comments ({post.comments.length})</h2>
 
-      <form onSubmit={addComment}>
+      <form className={styles.commentForm} onSubmit={addComment}>
         <textarea
+          rows={3}
           value={commentText}
           onChange={(e) => setCommentText(e.target.value)}
           placeholder="Write a comment…"
           required
         />
-        <button type="submit">Comment</button>
-        {commentError && <p>{commentError}</p>}
+        {commentError && <p className="form-error">{commentError}</p>}
+        <button type="submit" className="button button-small">Comment</button>
       </form>
 
-      {post.comments.length === 0 && <p>No comments yet.</p>}
-      <ul>
-        {post.comments.map((c) => (
-          <li key={c.id}>
-            <strong>{c.author.username}</strong>: {c.content}
-            {c.author.id === user.id && (
-              <button onClick={() => deleteComment(c.id)}>Delete</button>
-            )}
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
+      {post.comments.length === 0 ? (
+        <p className="note">No comments yet.</p>
+      ) : (
+        <ul className={styles.commentList}>
+          {post.comments.map((c) => (
+            <li key={c.id} className={styles.comment}>
+              <div className={styles.commentMeta}>
+                <Link to={`/users/${c.author.id}`} className={styles.author}>
+                  <Avatar user={c.author} size={24} />
+                  {c.author.displayName ?? c.author.username}
+                </Link>
+                <span className={styles.date}>{new Date(c.createdAt).toLocaleString()}</span>
+                {c.author.id === user.id && (
+                  <button
+                    type="button"
+                    className={`button button-outline button-small ${styles.commentDelete}`}
+                    onClick={() => deleteComment(c.id)}
+                  >
+                    Delete
+                  </button>
+                )}
+              </div>
+              <p className={styles.commentBody}>{c.content}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  </div>
+);
 }

@@ -1,0 +1,108 @@
+/* .post {
+  padding: 1.5rem;
+  border: var(--border);
+} */
+ .post {
+  padding: 1.5rem;
+  background: var(--bg);
+  border: var(--border);
+  border-radius: var(--radius);
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  font-size: 0.85rem;
+}
+
+.author {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-decoration: none;
+}
+
+.date {
+  opacity: 0.6;
+}
+
+.title {
+  margin-bottom: 1rem;
+  font-size: 2rem;
+}
+
+.content {
+  margin: 0 0 1.5rem;
+  white-space: pre-wrap;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.ownerActions {
+  margin-left: auto;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.comments {
+  margin-top: 2.5rem;
+}
+
+.commentsHeading {
+  margin-bottom: 1rem;
+  font-size: 1.25rem;
+  text-transform: uppercase;
+}
+
+.commentForm {
+  display: grid;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.commentForm button {
+  justify-self: start;
+}
+
+.commentList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--bg);
+  border: var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;   
+}
+
+.comment {
+  padding: 1rem 1.25rem;
+  border-bottom: var(--border);
+  background: var(--bg);
+}
+
+.comment:last-child {
+  border-bottom: none;
+}
+
+.commentMeta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.85rem;
+}
+
+.commentDelete {
+  margin-left: auto;
+}
+
+.commentBody {
+  margin: 0;
+  white-space: pre-wrap;
+}

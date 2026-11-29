@@ -1,6 +1,8 @@
 import { useState } from "react";
-import { Link, Outlet, useNavigate, useSearchParams } from "react-router";
+import { Link,NavLink, Outlet, useNavigate, useSearchParams } from "react-router";
 import { useAuth } from "../context/AuthContext.jsx";
+import styles from "./AppLayout.module.css";
+import Avatar from "./Avatar.jsx"
 
 export default function AppLayout() {
   const { user, logout } = useAuth();
@@ -20,12 +22,11 @@ export default function AppLayout() {
   }
 
   return (
-    <>
-      <nav>
-        <Link to="/">Home</Link> | <Link to="/posts/new">New post</Link> |{" "}
-        <Link to="/search">People</Link> |{" "}
+    <div className={styles.app}>
+      <header className={styles.topbar}>
+        <Link to="/" className={styles.logo}>Reddily</Link>
 
-        <form onSubmit={handleSearch} role="search" style={{ display: "inline" }}>
+        <form className={styles.search} onSubmit={handleSearch} role="search">
           <input
             type="search"
             placeholder="Search users…"
@@ -33,15 +34,25 @@ export default function AppLayout() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
-          <button type="submit">Search</button>
-        </form>{" "}
+          <button type="submit" className="button">Search</button>
+        </form>
 
-        | <Link to={`/users/${user.id}`}>{user.username}</Link> |{" "}
-        <button onClick={handleLogout}>Log out</button>
-      </nav>
-      <main>
+        <nav className={styles.nav}>
+          <NavLink to="/" end className="button button-outline button-small">Feed</NavLink>
+          <NavLink to="/search" className="button button-outline button-small">People</NavLink>
+          <NavLink to="/posts/new" className="button button-small">New post</NavLink>
+          <NavLink to={`/users/${user.id}`} aria-label="Your profile">
+            <Avatar user={user} size={36} />
+          </NavLink>
+          <button type="button" className="button button-outline button-small" onClick={handleLogout}>
+            Log out
+          </button>
+        </nav>
+      </header>
+
+      <main className={styles.main}>
         <Outlet />
       </main>
-    </>
+    </div>
   );
 }
