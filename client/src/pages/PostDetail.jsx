@@ -5,6 +5,7 @@ import { useAuth } from "../context/AuthContext.jsx";
 import LikeButton from "../components/LikeButton.jsx";
 import Avatar from "../components/Avatar.jsx";
 import styles from "./PostDetail.module.css";
+import CommentMenu from "../components/CommentMenu.jsx";
 
 export default function PostDetail() {
   const { postId } = useParams();
@@ -106,7 +107,13 @@ export default function PostDetail() {
                   {c.author.displayName ?? c.author.username}
                 </Link>
                 <span className={styles.date}>{new Date(c.createdAt).toLocaleString()}</span>
-                {c.author.id === user.id && (
+                
+                  {c.author.id === user.id && (
+                  <CommentMenu onDelete={() => deleteComment(c.id)} />
+                  )}
+
+
+                 {/* {c.author.id === user.id && (
                   <button
                     type="button"
                     className={`button button-outline button-small ${styles.commentDelete}`}
@@ -114,7 +121,8 @@ export default function PostDetail() {
                   >
                     Delete
                   </button>
-                )}
+                )}  */}
+                
               </div>
               <p className={styles.commentBody}>{c.content}</p>
             </li>

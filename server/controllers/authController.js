@@ -3,6 +3,9 @@ import passport from "passport";
 import jwt from "jsonwebtoken";
 import * as db from "../db/queries.js";
 import {body, validationResult, matchedData} from "express-validator";
+import {withAvatar} from "../utils/avatar.js";
+
+
 
 
 //validation array
@@ -62,7 +65,14 @@ export const logInPost = (req, res, next) => {
       return res.status(401).json({ error: info?.message || "Incorrect username or password" });
     }
 
-    const safeUser = { id: user.id, username: user.username};
+  const safeUser = withAvatar({
+  id: user.id,
+  username: user.username,
+  displayName: user.displayName,
+  avatarUrl: user.avatarUrl,
+  // so that avatar visible on first login
+});
+
     // user without password being sent
     
     const token = jwt.sign(

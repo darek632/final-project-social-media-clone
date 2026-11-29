@@ -34,7 +34,7 @@ export default function AppLayout() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
-          <button type="submit" className="button">Search</button>
+          <button type="submit" className="button button-small">Search</button>
         </form>
 
         <nav className={styles.nav}>
