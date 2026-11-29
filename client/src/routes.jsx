@@ -8,7 +8,7 @@ import PostDetail from "./pages/PostDetail.jsx";
 import PostForm from "./pages/PostForm.jsx";
 import AppLayout from "./components/AppLayout.jsx";
 import UserProfile from "./pages/UserProfile.jsx";
-
+import EditProfile from "./pages/EditProfile.jsx";
 
 
 
@@ -27,6 +27,7 @@ const routes = [
           { path: "posts/:postId", element: <PostDetail /> },
           { path: "posts/:postId/edit", element: <PostForm /> },
           { path: "users/:userId", element: <UserProfile /> },
+          { path: "settings", element: <EditProfile/>},
 
           ]
         }
