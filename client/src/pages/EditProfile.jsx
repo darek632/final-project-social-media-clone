@@ -20,13 +20,18 @@ export default function EditProfile() {
       .then(({user}) => {
         setProfile(user);
         setForm({
-          displayName: data.user.displayName ?? "",
-          bio: data.user.bio ?? "",
-          avatarUrl: data.user.hasCustomAvatar ? data.user.avatarUrl : "", 
+          displayName: user.displayName ?? "",
+          bio: user.bio ?? "",
+          avatarUrl: user.hasCustomAvatar ? user.avatarUrl : "", 
         });
       })
       .catch((err) => setError(err.message));
   }, []);
+
+  function handleChange(e) {
+    setSaved(false);
+    setForm({ ...form, [e.target.name]: e.target.value });
+  }
 
 
   async function handleSubmit(e) {

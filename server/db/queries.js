@@ -222,11 +222,13 @@ export async function getUserProfile(id,viewerId) {
 
 
 export async function updateUserProfile(id, data) {
-  return prisma.user.update({
+  const user = await prisma.user.update({
     where: { id },
     data,
     select: publicUserFields,
   });
+
+  return withAvatar(user);
 }
 
 

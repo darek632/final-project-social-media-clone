@@ -81,7 +81,7 @@ export const updateMe = [
       avatarUrl: emptyToNull(avatarUrl),
     });
 
-    res.json({ user });
+    res.json({ user});
   },
 ];
 
