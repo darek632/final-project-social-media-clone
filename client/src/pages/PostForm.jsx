@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
-import { apiFetch } from "../api.js";
+import { apiFetch } from "../api.js"
+import { useAuth } from "../context/AuthContext.jsx";;
 
 export default function PostForm() {
   const { postId } = useParams(); // undefined on /posts/new
   const isEdit = Boolean(postId); //boolean of undefined false for new post
   const navigate = useNavigate();
+  const {user} = useAuth();
 
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
@@ -17,12 +19,18 @@ export default function PostForm() {
     if (!isEdit) return;
     const post = apiFetch(`/posts/${postId}`)
       .then(({post}) => {
+    // JSON sends as object so need to take out the actual post object into its own object to access post key values
+        if(post.author.id !== user.id) {
+            navigate(`/posts/${postId}`, {replace: true});
+            return;
+        }
         setTitle(post.title);
         setContent(post.content)
-    // JSON sends as object so need to take out the actual post object into its own object to access post key vbalues
+        setLoading(false);
       })
-      .finally(() => setLoading(false));
-  }, [postId, isEdit]);
+      .catch(()=> navigate("/", {replace: true}));
+     
+  }, [postId, isEdit, user.id,navigate]);
 
   async function handleSubmit(e) {
     e.preventDefault();
